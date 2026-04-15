@@ -1,5 +1,6 @@
 // Импорты
 const chalk = require('chalk');
+const readline = require('readline');
 
 // Основные функции-заглушки
 function generatePassword(length, options) {
@@ -27,17 +28,43 @@ function generatePassword(length, options) {
     return password;
 }
 
+// Функция для взаимодействия с пользователем
+function askUserInput(question) {
+    const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout,
+    });
+
+    return new Promise((resolve) => {
+        rl.question(question, (answer) => {
+            rl.close();
+            resolve(answer);
+        });
+    });
+}
+
 // Точка входа
-function main() {
+async function main() {
     console.log(chalk.blue('Добро пожаловать в Генератор Паролей!'));
 
     try {
-        const password = generatePassword(12, {
-            includeDigits: true,
-            includeLowerCase: true,
-            includeUpperCase: true,
-            includeSpecialChars: true,
+        const length = parseInt(await askUserInput('Введите длину пароля (6-32): '), 10);
+        if (isNaN(length) || length < 6 || length > 32) {
+            throw new Error('Длина пароля должна быть числом от 6 до 32.');
+        }
+
+        const includeDigits = (await askUserInput('Включить цифры? (y/n): ')).toLowerCase() === 'y';
+        const includeLowerCase = (await askUserInput('Включить строчные буквы? (y/n): ')).toLowerCase() === 'y';
+        const includeUpperCase = (await askUserInput('Включить заглавные буквы? (y/n): ')).toLowerCase() === 'y';
+        const includeSpecialChars = (await askUserInput('Включить спецсимволы? (y/n): ')).toLowerCase() === 'y';
+
+        const password = generatePassword(length, {
+            includeDigits,
+            includeLowerCase,
+            includeUpperCase,
+            includeSpecialChars,
         });
+
         console.log(chalk.green(`Сгенерированный пароль: ${password}`));
     } catch (error) {
         console.error(chalk.red(`Ошибка: ${error.message}`));
