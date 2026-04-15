@@ -1,6 +1,11 @@
-// Импорты
+// Импорт пакета chalk с использованием ES6
 const chalk = require('chalk');
+
+// Импорт модуля readline для работы с пользовательским вводом
 const readline = require('readline');
+
+// Проверка доступных методов
+console.log(chalk.blue('Тестовый вывод для проверки пакета chalk.'));
 
 // Основные функции-заглушки
 function generatePassword(length, options) {
